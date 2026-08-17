@@ -1,0 +1,197 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3945280c-39ef-49a7-8ee5-64fe0d1c33fa",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT master_id, full_name, skills_text FROM people WHERE skills_text IS NOT NULL AND skill_category IS NULL;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "a9bd6169-2d55-418f-bd3d-a71643481cf7",
+      "name": "Execute a SQL query",
+      "credentials": {
+        "mySql": {
+          "id": "1zJ1xBts5lN6n8Q3",
+          "name": "MySQL account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3-flash-preview",
+          "mode": "list",
+          "cachedResultName": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Classify this person into EXACTLY ONE of these categories: automation-heavy, web dev, data, other.\n\nTheir skills: {{ $json.skills_text }}\n\nRespond with ONLY the category name, nothing else."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        800,
+        -144
+      ],
+      "id": "5e7cb84d-c509-4311-b798-a0a7fb3041b3",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "M8Gr4IBKq1xKdjg6",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 18
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        672,
+        0
+      ],
+      "id": "02183577-7cfc-4896-be1b-d99c61a15a87",
+      "name": "Wait",
+      "webhookId": "533ff9f3-2902-42da-ba5e-08e4d4007701"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        448,
+        0
+      ],
+      "id": "62139427-1fd2-40dc-ba14-9283b7791efd",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT full_name, skill_category FROM people WHERE skill_category IS NOT NULL;",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.mySql",
+      "typeVersion": 2.5,
+      "position": [
+        1072,
+        0
+      ],
+      "id": "cd99ac12-486c-415a-a662-40fae13b6b1b",
+      "name": "Execute a SQL query1",
+      "credentials": {
+        "mySql": {
+          "id": "1zJ1xBts5lN6n8Q3",
+          "name": "MySQL account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute a SQL query": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Execute a SQL query1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "265f19c8-9d37-4a53-9893-419d6282a2fd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c2f2ee492e0cdf9ac34670e955e52c603d0ec6a1d3c3bc77cd995b03230ac85c"
+  },
+  "nodeGroups": [],
+  "id": "UIP2a0gn70GwYMkK",
+  "tags": []
+}
