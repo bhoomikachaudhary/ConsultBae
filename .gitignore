@@ -1,0 +1,31 @@
+# Secrets -- never commit these
+.env
+ca.pem
+*.pem
+
+# Python
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Audio uploads (Task 3) -- don't bloat the repo with test recordings
+uploads/
+*.wav
+*.mp3
+*.m4a
+*.ogg
+
+# OS / editor junk
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Node (if Task 2/3 frontend tooling needs it)
+node_modules/
+
+# Local DB files, if you end up using SQLite anywhere for testing
+*.sqlite3
+*.db
