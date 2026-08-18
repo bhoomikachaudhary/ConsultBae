@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>All Submissions - ConsultBae</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 16px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; font-size: 0.9rem; }
+  audio { width: 200px; height: 32px; }
+  .nav { margin-bottom: 16px; }
+</style>
+</head>
+<body>
+  <div class="nav"><a href="{{ url_for('submit') }}">← New submission</a></div>
+  <h1>All submissions ({{ submissions|length }})</h1>
+
+  <table>
+    <tr>
+      <th>Name</th><th>Phone</th><th>Audio</th><th>Duration (s)</th>
+      <th>Sample rate (Hz)</th><th>Bitrate (kbps)</th><th>Loudness (dB)</th>
+      <th>Noise est.</th><th>Submitted</th>
+    </tr>
+    {% for s in submissions %}
+    <tr>
+      <td>{{ s.full_name }}</td>
+      <td>{{ s.phone_normalized or '-' }}</td>
+      <td><audio controls src="{{ url_for('uploaded_file', filename=s.audio_filepath) }}"></audio></td>
+      <td>{{ s.duration_sec }}</td>
+      <td>{{ s.sample_rate_hz }}</td>
+      <td>{{ s.bitrate_kbps }}</td>
+      <td>{{ s.loudness_db }}</td>
+      <td>{{ s.noise_estimate }}</td>
+      <td>{{ s.submitted_at }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="9">No submissions yet.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
